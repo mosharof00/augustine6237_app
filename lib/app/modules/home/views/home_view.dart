@@ -16,21 +16,37 @@ class HomeView extends GetView<HomeController> {
         backgroundColor: AppColor.background,
         elevation: 0,
         titleSpacing: 16,
-        title: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColor.actionBack.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Text(
-            'BetSocial',
-            style: TextStyle(
-              color: AppColor.actionBack,
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
-              letterSpacing: -0.5,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                gradient: AppColor.brandGradient,
+              ),
+              child: const Text(
+                'M',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: 8),
+            const Text(
+              'Meggram',
+              style: TextStyle(
+                color: AppColor.textPrimary,
+                fontWeight: FontWeight.w900,
+                fontSize: 17,
+                letterSpacing: -0.4,
+              ),
+            ),
+          ],
         ),
         actions: [
           Obx(() {

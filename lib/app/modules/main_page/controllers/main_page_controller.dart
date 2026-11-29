@@ -3,21 +3,42 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:augustine6237/app/core/utils/dialog_utils.dart';
-import '../../home/views/home_view.dart';
-import '../../profile/views/profile_view.dart';
+import 'package:augustine6237/app/modules/home/views/home_hub_view.dart';
+import 'package:augustine6237/app/modules/profile/views/profile_view.dart';
+import 'package:augustine6237/app/modules/shell/views/shell_placeholder_view.dart';
 
 class MainPageController extends GetxController {
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  /// 0 Home · 1 Explore · 2 Create (FAB) · 3 Wallet · 4 Profile
   final selectedIndex = 0.obs;
 
-  final List<Widget> pages = const [HomeView(), ProfileView()];
+  final List<Widget> pages = const [
+    HomeHubView(),
+    ShellPlaceholderView(
+      title: 'Explore',
+      body: 'Search and trending topics will live here.',
+      icon: Icons.explore_outlined,
+    ),
+    SizedBox.shrink(), // Create handled by FAB
+    ShellPlaceholderView(
+      title: 'Wallet',
+      body: 'NGN balance and ledger land in P5 — shell entry is ready.',
+      icon: Icons.account_balance_wallet_outlined,
+    ),
+    ProfileView(),
+  ];
 
-  void changePage(int index) => selectedIndex.value = index;
+  void changePage(int index) {
+    if (index == 2) {
+      showCreateBetComingSoon();
+      return;
+    }
+    selectedIndex.value = index;
+  }
 
   bool _isExitDialogOpen = false;
 
-  /// Hardware/gesture back on the main page: close the drawer if one is open,
-  /// otherwise confirm before exiting the app.
   void onBackPressed() {
     if (scaffoldKey.currentState?.isDrawerOpen ?? false) {
       scaffoldKey.currentState?.closeDrawer();

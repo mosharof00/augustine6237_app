@@ -1,6 +1,7 @@
 import 'package:augustine6237/app/data/repositories/profile_repository.dart';
 import 'package:augustine6237/app/modules/home/controllers/home_controller.dart';
 import 'package:augustine6237/app/modules/profile/controllers/profile_controller.dart';
+import 'package:augustine6237/app/modules/social/controllers/social_controller.dart';
 import 'package:get/get.dart';
 
 import '../controllers/main_page_controller.dart';
@@ -14,6 +15,9 @@ class MainPageBinding extends Bindings {
   void dependencies() {
     Get.lazyPut<MainPageController>(() => MainPageController());
     Get.lazyPut<HomeController>(() => HomeController());
+    Get.lazyPut<SocialController>(
+      () => SocialController(Get.find<IProfileRepository>()),
+    );
     Get.lazyPut<ProfileController>(
       () => ProfileController(Get.find<IProfileRepository>()),
     );

@@ -14,6 +14,7 @@ abstract class IProfileRepository {
     String? comment,
   });
   Future<List<UserPostModel>> getPosts(String userId);
+  Future<List<UserPostModel>> getSocialFeed();
   Future<UserPostModel> createPost({
     required String caption,
     String? imageUrl,
@@ -80,6 +81,15 @@ class ProfileRepository implements IProfileRepository {
       () => _client.dio.get(ApiEndpoint.userPosts(userId)),
       (dynamic data) => UserPostModel.fromJsonList(data),
       'Get Posts',
+    );
+  }
+
+  @override
+  Future<List<UserPostModel>> getSocialFeed() {
+    return _client.handleRequest(
+      () => _client.dio.get(ApiEndpoint.socialFeed),
+      (dynamic data) => UserPostModel.fromJsonList(data),
+      'Get Social Feed',
     );
   }
 

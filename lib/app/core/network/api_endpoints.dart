@@ -43,6 +43,7 @@ class ApiEndpoint {
 
   /// Personal Profile Posts (Slice 3)
   static String userPosts(String id) => '$baseUrl/users/$id/posts';
+  static const String socialFeed = '$baseUrl/posts/feed'; // get
   static const String createPost = '$baseUrl/posts';
   static String deletePost(String id) => '$baseUrl/posts/$id';
   static String likePost(String id) => '$baseUrl/posts/$id/like';
