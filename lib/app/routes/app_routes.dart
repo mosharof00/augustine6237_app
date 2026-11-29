@@ -9,6 +9,10 @@ abstract class Routes {
   static const MAIN_PAGE = _Paths.MAIN_PAGE;
   static const PROFILE = _Paths.PROFILE;
   static const SPLASH = _Paths.SPLASH;
+  static const ONBOARDING = _Paths.ONBOARDING;
+  static const VERIFY_EMAIL = _Paths.VERIFY_EMAIL;
+  static const FORGOT_PASSWORD = _Paths.FORGOT_PASSWORD;
+  static const RESET_PASSWORD = _Paths.RESET_PASSWORD;
 }
 
 abstract class _Paths {
@@ -19,4 +23,8 @@ abstract class _Paths {
   static const MAIN_PAGE = '/main-page';
   static const PROFILE = '/profile';
   static const SPLASH = '/splash';
+  static const ONBOARDING = '/onboarding';
+  static const VERIFY_EMAIL = '/verify-email';
+  static const FORGOT_PASSWORD = '/forgot-password';
+  static const RESET_PASSWORD = '/reset-password';
 }

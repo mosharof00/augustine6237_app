@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Single Source of Truth for all Colors across the BetSocial Mobile App.
+/// Single Source of Truth for all Colors across the Meggram Mobile App.
 /// Updating any color token here automatically updates all screens and modules.
 class AppColor {
   AppColor._();
+
+  // ── Meggram brand (auth / marketing) ─────────────────
+  static const Color brand = Color(0xFFEC612C);
+  static const Color brandAmber = Color(0xFFF0A84E);
+  static const Color brandGold = Color(0xFFFCEDAA);
+  static const Color brandDeep = Color(0xFFCC4120);
+  static const LinearGradient brandGradient = LinearGradient(
+    colors: [brand, brandAmber, brandDeep],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
 
   // ── Brand / Core Betting Actions ─────────────────────
   /// Primary action / "Back" bet / "Yes" choice (Sky Blue)

@@ -34,10 +34,36 @@ class ApiClient {
     try {
       Log.i('[$apiName] Request started');
       final response = await request();
-      Log.d(response);
-      return mapper(response.data);
+      Log.d(response.data);
+      final data = response.data;
+      // Some auth endpoints return HTTP 200 with { success: false, message }.
+      if (data is Map && data['success'] == false) {
+        final message = data['message'] is String &&
+                (data['message'] as String).isNotEmpty
+            ? data['message'] as String
+            : 'Request failed';
+        Log.w('[$apiName] $message');
+        throw ApiException(
+          message,
+          statusCode: response.statusCode,
+          path: response.requestOptions.uri.toString(),
+        );
+      }
+      return mapper(data);
+    } on ApiException {
+      rethrow;
     } on DioException catch (e) {
-      Log.e('[$apiName] DioException: $e');
+      final status = e.response?.statusCode;
+      final body = e.response?.data;
+      final detail = body is Map && body['message'] is String
+          ? body['message'] as String
+          : null;
+      // Auth 401s (bad credentials / unverified email) are expected UX paths.
+      if (status == 401 && ApiEndpoint.isAuthPath(e.requestOptions.uri.toString())) {
+        Log.w('[$apiName] 401: ${detail ?? e.message}');
+      } else {
+        Log.e('[$apiName] DioException: ${detail ?? e}');
+      }
       throw ApiException.fromDio(e);
     } catch (e, stacktrace) {
       Log.e('[$apiName] Unexpected error: $e\n$stacktrace');

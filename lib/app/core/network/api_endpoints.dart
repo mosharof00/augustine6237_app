@@ -11,10 +11,23 @@ class ApiEndpoint {
   static const String login = '$authBase/login'; // post
   static const String me = '$authBase/me'; // get
   static const String logout = '$authBase/logout'; // post
+  static const String verifyEmail = '$authBase/verify-email'; // post
+  static const String resendVerificationEmail =
+      '$authBase/resend-verification-email'; // post
+  static const String forgotPassword = '$authBase/forgot-password'; // post
+  static const String resetPassword = '$authBase/reset-password'; // post
 
   /// Endpoints whose 401 must not trigger the session-expired flow: bad
   /// credentials on login/register, or an already-expired token on logout.
-  static const List<String> _credentialPaths = [login, register, logout];
+  static const List<String> _credentialPaths = [
+    login,
+    register,
+    logout,
+    verifyEmail,
+    resendVerificationEmail,
+    forgotPassword,
+    resetPassword,
+  ];
 
   static bool isAuthPath(String? path) =>
       path != null && _credentialPaths.any(path.startsWith);

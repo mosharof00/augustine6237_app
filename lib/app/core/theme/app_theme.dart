@@ -7,58 +7,64 @@ import 'app_color.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() {
-    return ThemeData(
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColor.background,
-      textTheme: _buildTextTheme(Colors.black87),
-      colorScheme: ColorScheme.light(
-        primary: AppColor.primary,
-        secondary: AppColor.secondary,
-        error: AppColor.error,
-        surface: AppColor.white,
-        onPrimary: AppColor.white,
-        onSecondary: AppColor.white,
-        onSurface: Colors.black87,
-        onError: AppColor.white,
-      ),
-      appBarTheme: AppBarTheme(
-        titleTextStyle: _font(18.sp, FontWeight.w600, Colors.black87),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: AppColor.background,
-        foregroundColor: Colors.black87,
-      ),
-    );
-  }
-
+  /// Dark-first Meggram theme (single source of readable light text).
   static ThemeData dark() {
     return ThemeData(
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: AppColor.darkBackground,
-      textTheme: _buildTextTheme(AppColor.white),
-      colorScheme: ColorScheme.dark(
-        primary: AppColor.primary,
-        secondary: AppColor.secondary,
+      scaffoldBackgroundColor: AppColor.background,
+      canvasColor: AppColor.background,
+      cardColor: AppColor.surface,
+      dividerColor: AppColor.borderSubtle,
+      textTheme: _buildTextTheme(AppColor.textPrimary),
+      primaryTextTheme: _buildTextTheme(AppColor.textPrimary),
+      colorScheme: const ColorScheme.dark(
+        primary: AppColor.brand,
+        secondary: AppColor.brandAmber,
         error: AppColor.error,
-        surface: AppColor.darkSurface,
+        surface: AppColor.surface,
         onPrimary: AppColor.white,
-        onSecondary: AppColor.white,
-        onSurface: AppColor.white,
+        onSecondary: AppColor.background,
+        onSurface: AppColor.textPrimary,
         onError: AppColor.white,
       ),
       appBarTheme: AppBarTheme(
-        titleTextStyle: _font(18.sp, FontWeight.w600, AppColor.white),
+        titleTextStyle: _font(18.sp, FontWeight.w600, AppColor.textPrimary),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: AppColor.darkBackground2,
-        foregroundColor: AppColor.white,
+        backgroundColor: AppColor.background,
+        foregroundColor: AppColor.textPrimary,
+        iconTheme: const IconThemeData(color: AppColor.textPrimary),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColor.surfaceSubtle,
+        hintStyle: _font(14.sp, FontWeight.w400, AppColor.textDim),
+        labelStyle: _font(14.sp, FontWeight.w500, AppColor.textSecondary),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColor.borderSubtle),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColor.borderSubtle),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColor.brand, width: 1.2),
+        ),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: AppColor.surface,
+        contentTextStyle: TextStyle(color: AppColor.textPrimary),
       ),
     );
   }
 
+  /// Kept for callers that still reference light(); mirrors dark readability.
+  static ThemeData light() => dark();
+
   static TextStyle _font(double size, FontWeight weight, Color color) {
-    return GoogleFonts.poppins(
+    return GoogleFonts.inter(
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -76,9 +82,9 @@ class AppTheme {
       titleSmall: _font(14.sp, FontWeight.w500, baseColor),
       bodyLarge: _font(16.sp, FontWeight.w400, baseColor),
       bodyMedium: _font(14.sp, FontWeight.w400, baseColor),
-      bodySmall: _font(12.sp, FontWeight.w400, baseColor),
+      bodySmall: _font(12.sp, FontWeight.w400, AppColor.textSecondary),
       labelLarge: _font(14.sp, FontWeight.w500, baseColor),
-      labelSmall: _font(11.sp, FontWeight.w400, baseColor),
+      labelSmall: _font(11.sp, FontWeight.w400, AppColor.textDim),
     );
   }
 }

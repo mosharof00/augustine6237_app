@@ -54,6 +54,19 @@ class ApiException implements Exception {
         return first['message'] as String;
       }
     }
-    return data['message']?.toString() ?? "Server error";
+
+    final message = data['message'];
+    if (message is String && message.isNotEmpty) return message;
+    if (message is Map) {
+      final nested = message['message'];
+      if (nested is String && nested.isNotEmpty) return nested;
+      if (nested is List) {
+        return nested.whereType<String>().join(' ');
+      }
+    }
+    if (message is List) {
+      return message.whereType<String>().join(' ');
+    }
+    return "Server error";
   }
 }

@@ -1,5 +1,5 @@
 name: augustine6237
-description: "A new Flutter boilerplate with getX & cli project"
+description: "Meggram — social P2P betting (Flutter)"
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
@@ -36,7 +36,7 @@ dependencies:
   google_nav_bar: ^5.0.7
   flutter_animate: ^4.5.2
   path_provider: ^2.1.5
-
+  pinput: ^5.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

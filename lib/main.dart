@@ -47,9 +47,10 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
 
         // Add these — was completely missing
-        theme: AppTheme.light(),
+        // Meggram is dark-first — never inherit system light (black text on navy).
+        theme: AppTheme.dark(),
         darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.system,
+        themeMode: ThemeMode.dark,
 
         initialRoute: AppPages.INITIAL,
         getPages: AppPages.routes,

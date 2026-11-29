@@ -42,7 +42,7 @@ InputDecoration buildAppInputDecoration({
     ).textTheme.bodyMedium?.copyWith(color: AppColor.hintText),
     hintText: hintText?.tr,
     filled: true,
-    fillColor: fillColor ?? Colors.white,
+    fillColor: fillColor ?? AppColor.surfaceSubtle,
     contentPadding: contentPadding,
     hintStyle: Theme.of(
       context,
@@ -125,7 +125,10 @@ class AppInputTextFormField extends StatelessWidget {
       keyboardType: keyboardType ?? TextInputType.text,
       maxLines: maxLines,
       textAlign: textAlign ?? TextAlign.start,
-      style: style ?? Theme.of(context).textTheme.bodyMedium,
+      style: style ??
+          Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColor.textPrimary,
+              ),
       onChanged: onChanged,
       validator: validator,
       obscureText: obscureText ?? false,
@@ -160,14 +163,14 @@ class AppInputTextFormField extends StatelessWidget {
               AppText(
                 label!,
                 style: context.titleSmall.copyWith(
-                  color: labelColor ?? Colors.black,
+                  color: labelColor ?? AppColor.textSecondary,
                 ),
               ),
               if (validator != null)
                 AppText(
                   '*',
                   style: context.titleSmall.copyWith(
-                    color: Colors.red.shade800,
+                    color: AppColor.error,
                   ),
                 ),
             ],

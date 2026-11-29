@@ -5,8 +5,11 @@ import '../controllers/login_controller.dart';
 class LoginBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<LoginController>(
-      () => LoginController(),
-    );
+    // Always fresh — offAllNamed(LOGIN) after verify would otherwise reuse a
+    // LoginController whose TextEditingControllers were already disposed.
+    if (Get.isRegistered<LoginController>()) {
+      Get.delete<LoginController>(force: true);
+    }
+    Get.put(LoginController());
   }
 }

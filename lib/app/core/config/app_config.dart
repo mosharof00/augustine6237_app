@@ -2,7 +2,7 @@ class AppConfig {
   /// Logo
   static String appLogo = "assets/logos/app_icon.png";
   static String splashLogo = "assets/logos/app_icon.png";
-  static String appName = "BetSocial";
+  static String appName = "Meggram";
   // Local API (Nest listens on 6001). Switch back to remote for device builds:
   // static const domainUrl = "https://flutter.pixelstack.cloud";
   static const domainUrl = "http://localhost:6001";

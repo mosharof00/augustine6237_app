@@ -23,9 +23,14 @@ class AppText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final base = Theme.of(context).textTheme.bodyMedium;
+    final resolved = (style ?? base)?.copyWith(
+      // Guarantee readable text on Meggram dark backgrounds when callers omit color.
+      color: style?.color ?? base?.color ?? const Color(0xFFF8FAFC),
+    );
     return Text(
       text.tr,
-      style: style ?? Theme.of(context).textTheme.bodyMedium,
+      style: resolved,
       maxLines: maxLines,
       overflow: maxLines != null ? overflow : null,
       textAlign: textAlign,

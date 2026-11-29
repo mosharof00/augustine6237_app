@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:augustine6237/app/core/network/handle_exceptions.dart';
+import 'package:augustine6237/app/core/services/local_store_service.dart';
 import 'package:augustine6237/app/data/repositories/auth_repository.dart';
 import 'package:augustine6237/app/global/widgets/global_snackbar.dart';
 import 'package:get/get.dart';
@@ -72,11 +73,15 @@ class RegisterController extends GetxController {
       final isSuccess = response is Map && (response['success'] == true || response['statusCode'] == null || response['statusCode'] == 200 || response['statusCode'] == 201);
 
       if (isSuccess) {
+        final email = emailController.text.trim();
+        FocusManager.instance.primaryFocus?.unfocus();
+        HiveService.setOnBoardShowed(true);
         globalSnackBar(
-          title: 'Account Created',
-          message: 'Welcome to BetSocial! Please sign in with your credentials.',
+          title: 'Check your email',
+          message: 'We sent a 6-digit verification code to $email',
         );
-        Get.offNamed(Routes.LOGIN);
+        // Replace stack so Login underneath can't leave a disposed controller.
+        Get.offAllNamed(Routes.VERIFY_EMAIL, arguments: {'email': email});
       } else {
         final message = (response is Map && response['message'] != null)
             ? response['message'].toString()
@@ -84,14 +89,15 @@ class RegisterController extends GetxController {
         globalSnackBar(title: 'Registration Failed', message: message);
       }
     } catch (e) {
-      handleException(e, context: 'Registration');
+      if (!isClosed) handleException(e, context: 'Registration');
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
     }
   }
 
   @override
   void onClose() {
+    FocusManager.instance.primaryFocus?.unfocus();
     nameController.dispose();
     emailController.dispose();
     phoneController.dispose();
