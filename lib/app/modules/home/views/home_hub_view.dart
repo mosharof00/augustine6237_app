@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:augustine6237/app/core/theme/app_color.dart';
+import 'package:augustine6237/app/modules/bets/views/create_bet_sheet.dart';
 import 'package:augustine6237/app/modules/home/views/home_view.dart';
 import 'package:augustine6237/app/modules/social/views/social_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 
 /// Home shell: Bets (default) + Social — R-018 / DEC-007.
 class HomeHubView extends StatefulWidget {
@@ -79,14 +79,5 @@ class _HomeHubViewState extends State<HomeHubView>
   }
 }
 
-/// Simple snack for create FAB until P4.
-void showCreateBetComingSoon() {
-  Get.snackbar(
-    'Create bet',
-    'Create flow lands in P4 — shell entry is ready.',
-    snackPosition: SnackPosition.BOTTOM,
-    backgroundColor: AppColor.surface,
-    colorText: AppColor.textPrimary,
-    margin: EdgeInsets.all(12.w),
-  );
-}
+/// Alias used by older call sites — opens P4 create sheet.
+void showCreateBetComingSoon() => showMeggramCreateBetSheet();

@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:augustine6237/app/core/utils/dialog_utils.dart';
+import 'package:augustine6237/app/modules/bets/views/create_bet_sheet.dart';
 import 'package:augustine6237/app/modules/home/views/home_hub_view.dart';
 import 'package:augustine6237/app/modules/profile/views/profile_view.dart';
 import 'package:augustine6237/app/modules/shell/views/shell_placeholder_view.dart';
+import 'package:augustine6237/app/modules/wallet/views/wallet_tab_view.dart';
 
 class MainPageController extends GetxController {
   final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -21,17 +23,13 @@ class MainPageController extends GetxController {
       icon: Icons.explore_outlined,
     ),
     SizedBox.shrink(), // Create handled by FAB
-    ShellPlaceholderView(
-      title: 'Wallet',
-      body: 'NGN balance and ledger land in P5 — shell entry is ready.',
-      icon: Icons.account_balance_wallet_outlined,
-    ),
+    WalletTabView(),
     ProfileView(),
   ];
 
   void changePage(int index) {
     if (index == 2) {
-      showCreateBetComingSoon();
+      showMeggramCreateBetSheet();
       return;
     }
     selectedIndex.value = index;

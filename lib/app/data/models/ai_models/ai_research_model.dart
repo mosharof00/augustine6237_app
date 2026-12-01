@@ -87,15 +87,48 @@ class AiBetResearchModel {
   }
 }
 
+class AiMatchedBetModel {
+  final String id;
+  final String title;
+  final String category;
+  final String region;
+  final String? deadline;
+  final String status;
+
+  AiMatchedBetModel({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.region,
+    this.deadline,
+    required this.status,
+  });
+
+  factory AiMatchedBetModel.fromJson(Map<String, dynamic> json) {
+    return AiMatchedBetModel(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      category: json['category']?.toString() ?? '',
+      region: json['region']?.toString() ?? 'GLOBAL',
+      deadline: json['deadline']?.toString(),
+      status: json['status']?.toString() ?? 'ACTIVE',
+    );
+  }
+}
+
 class AiChatResponseModel {
   final String reply;
   final List<String> suggestions;
   final List<String> sources;
+  final List<AiMatchedBetModel> matchedBets;
+  final String? provider;
 
   AiChatResponseModel({
     required this.reply,
     required this.suggestions,
     required this.sources,
+    this.matchedBets = const [],
+    this.provider,
   });
 
   factory AiChatResponseModel.fromJson(Map<String, dynamic> json) {
@@ -111,10 +144,18 @@ class AiChatResponseModel {
         ? (data['sources'] as List).map((e) => e.toString()).toList()
         : <String>[];
 
+    final matched = data['matched_bets'] is List
+        ? (data['matched_bets'] as List)
+            .map((e) => AiMatchedBetModel.fromJson(e as Map<String, dynamic>))
+            .toList()
+        : <AiMatchedBetModel>[];
+
     return AiChatResponseModel(
       reply: data['reply']?.toString() ?? '',
       suggestions: sugg,
       sources: src,
+      matchedBets: matched,
+      provider: data['provider']?.toString(),
     );
   }
 }

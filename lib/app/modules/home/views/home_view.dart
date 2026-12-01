@@ -1,4 +1,5 @@
 import 'package:augustine6237/app/core/theme/app_color.dart';
+import 'package:augustine6237/app/data/models/bet_models/bet_chat_model.dart';
 import 'package:augustine6237/app/data/models/bet_models/bet_model.dart';
 import 'package:augustine6237/app/modules/bet_comments/views/bet_comments_sheet.dart';
 import 'package:flutter/material.dart';
@@ -706,6 +707,17 @@ class HomeView extends GetView<HomeController> {
                 ),
               ),
               InkWell(
+                onTap: () => _showBetChatSheet(context, bet),
+                borderRadius: BorderRadius.circular(6),
+                child: _betChip(
+                  'Chat',
+                  icon: Icons.chat_bubble_outline,
+                  foreground: const Color(0xFFFBBF24),
+                  background: const Color(0xFFFBBF24).withValues(alpha: 0.12),
+                  border: const Color(0xFFFBBF24).withValues(alpha: 0.35),
+                ),
+              ),
+              InkWell(
                 onTap: () => _showCommissionSheet(context, bet),
                 borderRadius: BorderRadius.circular(6),
                 child: _betChip(
@@ -1351,6 +1363,7 @@ class HomeView extends GetView<HomeController> {
 
           final isSettled = escrow.status == 'RESOLVED' ||
               escrow.escrowStatus == 'SETTLED';
+          final isDisputed = escrow.escrowStatus == 'DISPUTED';
 
           return Container(
             constraints: BoxConstraints(
@@ -1738,8 +1751,30 @@ class HomeView extends GetView<HomeController> {
                       );
                     }),
 
-                  // Resolve action button if bet is still open
-                  if (!isSettled) ...[
+                  if (isDisputed) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColor.statusPending.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColor.statusPending.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: const Text(
+                        'Dispute open — resolve is blocked until admin adjudicates (R-021).',
+                        style: TextStyle(
+                          color: AppColor.statusPending,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  // Resolve action button if bet is still open and not disputed
+                  if (!isSettled && !isDisputed) ...[
                     const SizedBox(height: 14),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
@@ -1785,6 +1820,26 @@ class HomeView extends GetView<HomeController> {
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFFBBF24),
+                      side: const BorderSide(color: Color(0xFFFBBF24)),
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: () {
+                      Get.back();
+                      _showBetChatSheet(context, bet);
+                    },
+                    icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                    label: const Text(
+                      'Bet Chat',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFF818CF8),
                       side: const BorderSide(color: Color(0xFF6366F1)),
                       padding: const EdgeInsets.symmetric(vertical: 11),
@@ -1818,7 +1873,7 @@ class HomeView extends GetView<HomeController> {
                     },
                     icon: const Icon(Icons.auto_awesome, size: 16),
                     label: const Text(
-                      'AI Research Assistant',
+                      'Ask Meg',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -1827,6 +1882,200 @@ class HomeView extends GetView<HomeController> {
             ),
           );
         },
+      ),
+      isScrollControlled: true,
+    );
+  }
+
+  void _showBetChatSheet(BuildContext context, BetModel bet) {
+    final inputController = TextEditingController();
+    final messages = <BetChatMessageModel>[].obs;
+    final loading = true.obs;
+    final locked = false.obs;
+    final modeLabel = ''.obs;
+    final sending = false.obs;
+
+    Future<void> loadChat() async {
+      loading.value = true;
+      final thread = await controller.getBetChat(bet.id);
+      if (thread == null) {
+        locked.value = true;
+        messages.clear();
+      } else {
+        locked.value = false;
+        modeLabel.value =
+            '${thread.mode} · ${thread.participantCount} participant(s)';
+        messages.assignAll(thread.messages);
+      }
+      loading.value = false;
+    }
+
+    loadChat();
+
+    Get.bottomSheet(
+      Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        decoration: const BoxDecoration(
+          color: AppColor.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Obx(() {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColor.borderSubtle,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Bet Chat',
+                style: TextStyle(
+                  color: AppColor.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                locked.value
+                    ? 'Join this bet to unlock chat (R-020).'
+                    : (modeLabel.value.isEmpty
+                        ? 'History starts at your join time.'
+                        : modeLabel.value),
+                style: const TextStyle(
+                  color: AppColor.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: loading.value
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColor.actionBack,
+                        ),
+                      )
+                    : locked.value
+                        ? const Center(
+                            child: Text(
+                              'Chat locked until you join.',
+                              style: TextStyle(color: AppColor.textSecondary),
+                            ),
+                          )
+                        : messages.isEmpty
+                            ? const Center(
+                                child: Text(
+                                  'No messages yet.',
+                                  style:
+                                      TextStyle(color: AppColor.textSecondary),
+                                ),
+                              )
+                            : ListView.builder(
+                                itemCount: messages.length,
+                                itemBuilder: (context, index) {
+                                  final m = messages[index];
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: AppColor.surfaceSubtle,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          m.sender.displayName,
+                                          style: const TextStyle(
+                                            color: Color(0xFFFBBF24),
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          m.text ?? '',
+                                          style: const TextStyle(
+                                            color: AppColor.textPrimary,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+              ),
+              if (!locked.value) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: inputController,
+                        style: const TextStyle(color: AppColor.textPrimary),
+                        decoration: InputDecoration(
+                          hintText: 'Message joiners…',
+                          hintStyle:
+                              const TextStyle(color: AppColor.textDim),
+                          filled: true,
+                          fillColor: AppColor.surfaceSubtle,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColor.actionBack,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                      ),
+                      onPressed: sending.value
+                          ? null
+                          : () async {
+                              final text = inputController.text.trim();
+                              if (text.isEmpty) return;
+                              sending.value = true;
+                              final sent = await controller.sendBetChatMessage(
+                                bet.id,
+                                text,
+                              );
+                              sending.value = false;
+                              if (sent != null) {
+                                inputController.clear();
+                                messages.add(sent);
+                              }
+                            },
+                      child: const Text('Send'),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          );
+        }),
       ),
       isScrollControlled: true,
     );
@@ -2896,6 +3145,10 @@ class HomeView extends GetView<HomeController> {
     final proofController = TextEditingController(
       text: 'https://storage.betsocial.app/gaming/ps5_match.png',
     );
+    final acceptTeamController = TextEditingController();
+    final acceptEaController = TextEditingController();
+    final needsAccept =
+        bet.isPlaystation && !(bet.playstation?.isAccepted ?? false);
 
     Get.dialog(
       StatefulBuilder(
@@ -2931,6 +3184,88 @@ class HomeView extends GetView<HomeController> {
                       fontSize: 13,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Full match: ${bet.playstation?.matchDurationMinutes ?? 6} min (two 3-min halves). Countdown: 40 min after accept.',
+                    style: const TextStyle(
+                      color: AppColor.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                  if (needsAccept) ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: acceptTeamController,
+                      style: const TextStyle(color: AppColor.textPrimary),
+                      decoration: InputDecoration(
+                        labelText: 'Your team',
+                        labelStyle: const TextStyle(color: AppColor.textDim),
+                        filled: true,
+                        fillColor: AppColor.surfaceSubtle,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: acceptEaController,
+                      style: const TextStyle(color: AppColor.textPrimary),
+                      decoration: InputDecoration(
+                        labelText: 'Your EA ID',
+                        labelStyle: const TextStyle(color: AppColor.textDim),
+                        filled: true,
+                        fillColor: AppColor.surfaceSubtle,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFBBF24),
+                        foregroundColor: Colors.black,
+                      ),
+                      onPressed: () async {
+                        final team = acceptTeamController.text.trim();
+                        if (team.isEmpty) return;
+                        Get.back();
+                        await controller.acceptPlaystationBet(
+                          betId: bet.id,
+                          team: team,
+                          eaId: acceptEaController.text.trim().isEmpty
+                              ? null
+                              : acceptEaController.text.trim(),
+                          stake: double.tryParse(bet.backPool) ??
+                              double.tryParse(bet.totalPool) ??
+                              0,
+                        );
+                      },
+                      child: Text(
+                        'Accept · match ₦${bet.backPool} stake',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                  Obx(() {
+                    final match = controller.gamingMatch.value;
+                    final secs = match?.countdownRemainingSeconds;
+                    if (secs == null) return const SizedBox.shrink();
+                    final m = secs ~/ 60;
+                    final s = secs % 60;
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 4),
+                      child: Text(
+                        'Countdown: ${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}',
+                        style: const TextStyle(
+                          color: Color(0xFFFBBF24),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    );
+                  }),
                   const SizedBox(height: 12),
 
                   // Existing submissions check / status banner
@@ -3204,7 +3539,7 @@ class HomeView extends GetView<HomeController> {
                       const Row(
                         children: [
                           Text(
-                            'AI Research Assistant',
+                            'Ask Meg',
                             style: TextStyle(
                               color: AppColor.textPrimary,
                               fontSize: 16,
@@ -3214,7 +3549,7 @@ class HomeView extends GetView<HomeController> {
                           SizedBox(width: 6),
                           Chip(
                             label: Text(
-                              'BETA',
+                              'MEG',
                               style: TextStyle(
                                 color: AppColor.actionBack,
                                 fontSize: 9,
@@ -3529,7 +3864,7 @@ class HomeView extends GetView<HomeController> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isUser ? 'You' : 'BetSocial AI',
+                                  isUser ? 'You' : 'Meg',
                                   style: TextStyle(
                                     color: isUser
                                         ? AppColor.actionBack
@@ -3570,7 +3905,7 @@ class HomeView extends GetView<HomeController> {
                       fontSize: 12,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Ask AI anything about this bet...',
+                      hintText: 'Ask Meg before you bet…',
                       hintStyle:
                           const TextStyle(color: AppColor.textDim, fontSize: 12),
                       filled: true,
@@ -5289,13 +5624,20 @@ class HomeView extends GetView<HomeController> {
     final titleController = TextEditingController();
     final descController = TextEditingController();
     final stakeController = TextEditingController(text: '50');
+    final teamController = TextEditingController();
+    final eaController = TextEditingController();
     final outcomeControllers = [
       TextEditingController(text: 'Option A'),
       TextEditingController(text: 'Option B'),
     ];
+    String selectedKind = 'NORMAL'; // NORMAL | PLAYSTATION
     String selectedBetType = 'BINARY'; // 'BINARY' or 'CUSTOM'
     String selectedCat = 'SPORTS';
     String selectedSide = 'BACK';
+    String selectedPsMode = 'ONLINE_PUBLIC';
+    String consoleType = 'PlayStation 5';
+    String gameTitle = 'EA SPORTS FC';
+    String gameEdition = '26';
     int selectedInitialOutcomeIdx = 0;
     bool isPrivate = false;
     DateTime selectedDeadline = DateTime.now().add(const Duration(days: 2));
@@ -5304,6 +5646,7 @@ class HomeView extends GetView<HomeController> {
       StatefulBuilder(
         builder: (context, setModalState) {
           final isCustom = selectedBetType == 'CUSTOM';
+          final isPs = selectedKind == 'PLAYSTATION';
 
           return Container(
             padding: const EdgeInsets.all(20),
@@ -5317,7 +5660,11 @@ class HomeView extends GetView<HomeController> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    isPrivate ? 'Create Private Bet' : 'Create Public Prediction',
+                    isPs
+                        ? 'Create PlayStation Bet'
+                        : (isPrivate
+                            ? 'Create Private Bet'
+                            : 'Create Public Prediction'),
                     style: const TextStyle(
                       color: AppColor.textPrimary,
                       fontSize: 18,
@@ -5326,6 +5673,121 @@ class HomeView extends GetView<HomeController> {
                   ),
                   const SizedBox(height: 12),
 
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ChoiceChip(
+                          label: const Center(
+                            child: Text('Normal',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                          selected: !isPs,
+                          selectedColor: AppColor.actionBack,
+                          backgroundColor: AppColor.surfaceSubtle,
+                          labelStyle: TextStyle(
+                            color: !isPs ? Colors.white : AppColor.textDim,
+                            fontSize: 12,
+                          ),
+                          onSelected: (val) {
+                            if (val) {
+                              setModalState(() => selectedKind = 'NORMAL');
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ChoiceChip(
+                          label: const Center(
+                            child: Text('PlayStation',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                          selected: isPs,
+                          selectedColor: const Color(0xFFFBBF24),
+                          backgroundColor: AppColor.surfaceSubtle,
+                          labelStyle: TextStyle(
+                            color: isPs ? Colors.black : AppColor.textDim,
+                            fontSize: 12,
+                          ),
+                          onSelected: (val) {
+                            if (val) {
+                              setModalState(
+                                  () => selectedKind = 'PLAYSTATION');
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  if (isPs) ...[
+                    const Text(
+                      'Full match = 6 minutes (two 3-min halves). 40-min countdown starts on accept.',
+                      style: TextStyle(color: AppColor.textSecondary, fontSize: 12),
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedPsMode,
+                      dropdownColor: AppColor.surface,
+                      decoration: InputDecoration(
+                        labelText: 'Mode',
+                        labelStyle: const TextStyle(color: AppColor.textDim),
+                        filled: true,
+                        fillColor: AppColor.surfaceSubtle,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                            value: 'ONLINE_PUBLIC',
+                            child: Text('Online public')),
+                        DropdownMenuItem(
+                            value: 'ONLINE_PRIVATE',
+                            child: Text('Online private')),
+                        DropdownMenuItem(
+                            value: 'LOCAL_PRIVATE',
+                            child: Text('Local private')),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) {
+                          setModalState(() => selectedPsMode = v);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: teamController,
+                      style: const TextStyle(color: AppColor.textPrimary),
+                      decoration: InputDecoration(
+                        hintText: 'Your team (e.g. Spain)',
+                        hintStyle: const TextStyle(color: AppColor.textDim),
+                        filled: true,
+                        fillColor: AppColor.surfaceSubtle,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                    if (selectedPsMode != 'LOCAL_PRIVATE') ...[
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: eaController,
+                        style: const TextStyle(color: AppColor.textPrimary),
+                        decoration: InputDecoration(
+                          hintText: 'Your EA ID',
+                          hintStyle: const TextStyle(color: AppColor.textDim),
+                          filled: true,
+                          fillColor: AppColor.surfaceSubtle,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                  ] else ...[
                   // Bet Type Segmented Selector
                   Row(
                     children: [
@@ -5377,6 +5839,7 @@ class HomeView extends GetView<HomeController> {
                     ],
                   ),
                   const SizedBox(height: 14),
+                  ],
 
                   // Title
                   TextField(
@@ -5651,6 +6114,42 @@ class HomeView extends GetView<HomeController> {
                       ),
                     ),
                     onPressed: () async {
+                      if (isPs) {
+                        final team = teamController.text.trim();
+                        if (team.isEmpty) return;
+                        if (selectedPsMode != 'LOCAL_PRIVATE' &&
+                            eaController.text.trim().isEmpty) {
+                          return;
+                        }
+                        Get.back();
+                        final stake =
+                            double.tryParse(stakeController.text) ?? 50;
+                        final autoTitle =
+                            '$consoleType $gameTitle $gameEdition — $team';
+                        await controller.createBet(
+                          title: titleController.text.trim().isEmpty
+                              ? autoTitle
+                              : titleController.text.trim(),
+                          description: descController.text.trim().isEmpty
+                              ? '1v1 PlayStation. Full match 6 min (2×3). 40-min countdown on accept.'
+                              : descController.text.trim(),
+                          category: 'PLAYSTATION',
+                          deadline: selectedDeadline,
+                          initialStake: stake,
+                          initialSide: 'BACK',
+                          psMode: selectedPsMode,
+                          consoleType: consoleType,
+                          gameTitle: gameTitle,
+                          gameEdition: gameEdition,
+                          creatorTeam: team,
+                          creatorEaId: eaController.text.trim().isEmpty
+                              ? null
+                              : eaController.text.trim(),
+                          matchDurationMinutes: 6,
+                        );
+                        return;
+                      }
+
                       final title = titleController.text.trim();
                       if (title.isEmpty) return;
                       Get.back();
@@ -5684,7 +6183,11 @@ class HomeView extends GetView<HomeController> {
                       );
                     },
                     child: Text(
-                      isPrivate ? 'Create Private Bet' : 'Publish Market',
+                      isPs
+                          ? 'Post PlayStation Bet'
+                          : (isPrivate
+                              ? 'Create Private Bet'
+                              : 'Publish Market'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

@@ -5,6 +5,7 @@ class WalletModel {
   final String totalDeposited;
   final String totalWithdrawn;
   final String currency;
+  final String? companyUsdNgnRate;
 
   WalletModel({
     required this.userId,
@@ -12,7 +13,8 @@ class WalletModel {
     required this.escrowLocked,
     required this.totalDeposited,
     required this.totalWithdrawn,
-    this.currency = 'USD',
+    this.currency = 'NGN',
+    this.companyUsdNgnRate,
   });
 
   factory WalletModel.fromJson(Map<String, dynamic> json) {
@@ -26,7 +28,8 @@ class WalletModel {
       escrowLocked: data['escrow_locked']?.toString() ?? '0.00',
       totalDeposited: data['total_deposited']?.toString() ?? '0.00',
       totalWithdrawn: data['total_withdrawn']?.toString() ?? '0.00',
-      currency: data['currency']?.toString() ?? 'USD',
+      currency: data['currency']?.toString() ?? 'NGN',
+      companyUsdNgnRate: data['company_usd_ngn_rate']?.toString(),
     );
   }
 
@@ -53,7 +56,7 @@ class WalletTransactionModel {
     this.userId,
     required this.type,
     required this.amount,
-    this.currency = 'USD',
+    this.currency = 'NGN',
     required this.status,
     required this.description,
     this.referenceId,

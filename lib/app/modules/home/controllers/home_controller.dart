@@ -1,6 +1,7 @@
 import 'package:augustine6237/app/core/network/handle_exceptions.dart';
 import 'package:augustine6237/app/core/theme/app_color.dart';
 import 'package:augustine6237/app/core/utils/helper_utils.dart';
+import 'package:augustine6237/app/data/models/bet_models/bet_chat_model.dart';
 import 'package:augustine6237/app/data/models/bet_models/bet_model.dart';
 import 'package:augustine6237/app/data/models/user_models/user_model.dart';
 import 'package:augustine6237/app/data/repositories/auth_repository.dart';
@@ -199,6 +200,16 @@ class HomeController extends GetxController {
     double? initialStake,
     String? initialSide,
     String? initialOutcome,
+    String? country,
+    bool? publiclyVerifiable,
+    String? verificationNote,
+    String? psMode,
+    String? consoleType,
+    String? gameTitle,
+    String? gameEdition,
+    String? creatorTeam,
+    String? creatorEaId,
+    int? matchDurationMinutes,
   }) async {
     try {
       isCreatingBet.value = true;
@@ -213,6 +224,16 @@ class HomeController extends GetxController {
         initialStake: initialStake,
         initialSide: initialSide,
         initialOutcome: initialOutcome,
+        country: country,
+        publiclyVerifiable: publiclyVerifiable,
+        verificationNote: verificationNote,
+        psMode: psMode,
+        consoleType: consoleType,
+        gameTitle: gameTitle,
+        gameEdition: gameEdition,
+        creatorTeam: creatorTeam,
+        creatorEaId: creatorEaId,
+        matchDurationMinutes: matchDurationMinutes,
       );
       if (!isPrivate) {
         bets.insert(0, newBet);
@@ -350,6 +371,30 @@ class HomeController extends GetxController {
       globalSnackBar(
         title: 'Error',
         message: 'Failed to fetch escrow status: $e',
+        backgroundColor: AppColor.error,
+      );
+      return null;
+    }
+  }
+
+  Future<BetChatThreadModel?> getBetChat(String betId) async {
+    try {
+      return await _betRepository.getBetChat(betId);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<BetChatMessageModel?> sendBetChatMessage(
+    String betId,
+    String text,
+  ) async {
+    try {
+      return await _betRepository.postBetChatMessage(betId, text);
+    } catch (e) {
+      globalSnackBar(
+        title: 'Chat Failed',
+        message: e.toString(),
         backgroundColor: AppColor.error,
       );
       return null;
@@ -783,6 +828,37 @@ class HomeController extends GetxController {
     } catch (e) {
       globalSnackBar(
         title: 'Resolution Failed',
+        message: e.toString(),
+        backgroundColor: AppColor.error,
+      );
+      return false;
+    }
+  }
+
+  Future<bool> acceptPlaystationBet({
+    required String betId,
+    required String team,
+    String? eaId,
+    required double stake,
+  }) async {
+    try {
+      await _gamingRepository.acceptBet(
+        betId: betId,
+        team: team,
+        eaId: eaId,
+        stake: stake,
+      );
+      globalSnackBar(
+        title: 'Bet Accepted',
+        message: '40-minute countdown started. Play the 6-min full match.',
+        backgroundColor: AppColor.statusSuccess,
+      );
+      await fetchBets();
+      await fetchGamingMatchCheck(betId);
+      return true;
+    } catch (e) {
+      globalSnackBar(
+        title: 'Accept Failed',
         message: e.toString(),
         backgroundColor: AppColor.error,
       );

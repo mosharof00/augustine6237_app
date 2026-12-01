@@ -74,6 +74,10 @@ class ApiEndpoint {
   static String betEscrow(String id) => '$baseUrl/bets/$id/escrow';
   static String betResolve(String id) => '$baseUrl/bets/$id/resolve';
 
+  /// Bet Chat (P6 / R-020)
+  static String betChat(String id) => '$baseUrl/bets/$id/chat';
+  static String betChatMessages(String id) => '$baseUrl/bets/$id/chat/messages';
+
   /// Platform Commission & Fee Management (Slice 10)
   static const String feesConfig = '$baseUrl/fees/config';
   static String betCommission(String id) => '$baseUrl/bets/$id/commission';
@@ -100,7 +104,9 @@ class ApiEndpoint {
   static String disputeDetail(String id) => '$baseUrl/disputes/$id';
   static String disputeResolve(String id) => '$baseUrl/disputes/$id/resolve';
 
-  /// PlayStation / Gaming Result Check (Slice 14)
+  /// PlayStation / Gaming Result Check (Slice 14 / P7)
+  static const String gamingGameForms = '$baseUrl/gaming/game-forms';
+  static String gamingAccept(String betId) => '$baseUrl/gaming/$betId/accept';
   static String gamingSubmitScore(String betId) =>
       '$baseUrl/gaming/$betId/submit-score';
   static String gamingMatchCheck(String betId) =>

@@ -1,5 +1,6 @@
 import 'package:augustine6237/app/core/network/api_client.dart';
 import 'package:augustine6237/app/core/network/api_endpoints.dart';
+import 'package:augustine6237/app/data/models/bet_models/bet_chat_model.dart';
 import 'package:augustine6237/app/data/models/bet_models/bet_comment_model.dart';
 import 'package:augustine6237/app/data/models/bet_models/bet_model.dart';
 import 'package:augustine6237/app/data/models/discovery_models/discovery_model.dart';
@@ -33,6 +34,16 @@ abstract class IBetRepository {
     double? initialStake,
     String? initialSide,
     String? initialOutcome,
+    String? country,
+    bool? publiclyVerifiable,
+    String? verificationNote,
+    String? psMode,
+    String? consoleType,
+    String? gameTitle,
+    String? gameEdition,
+    String? creatorTeam,
+    String? creatorEaId,
+    int? matchDurationMinutes,
   });
 
   Future<BetModel> getBetByInviteCode(String code);
@@ -58,6 +69,8 @@ abstract class IBetRepository {
     String? winningSide,
     String? winningOutcomeId,
   });
+  Future<BetChatThreadModel> getBetChat(String betId);
+  Future<BetChatMessageModel> postBetChatMessage(String betId, String text);
   Future<FeeConfigModel> getFeeConfig();
   Future<FeeConfigModel> updateFeeConfig({
     required double commissionRate,
@@ -124,6 +137,16 @@ class BetRepository implements IBetRepository {
     double? initialStake,
     String? initialSide,
     String? initialOutcome,
+    String? country,
+    bool? publiclyVerifiable,
+    String? verificationNote,
+    String? psMode,
+    String? consoleType,
+    String? gameTitle,
+    String? gameEdition,
+    String? creatorTeam,
+    String? creatorEaId,
+    int? matchDurationMinutes,
   }) {
     return _client.handleRequest(
       () => _client.dio.post(
@@ -132,14 +155,27 @@ class BetRepository implements IBetRepository {
           'title': title,
           if (description != null && description.isNotEmpty)
             'description': description,
-          'category': category,
-          'bet_type': betType,
+          if (psMode == null) 'category': category,
+          if (psMode == null) 'bet_type': betType,
           if (outcomes != null && outcomes.isNotEmpty) 'outcomes': outcomes,
           'deadline': deadline.toIso8601String(),
           'is_private': isPrivate,
           if (initialStake != null) 'initial_stake': initialStake,
           if (initialSide != null) 'initial_side': initialSide,
           if (initialOutcome != null) 'initial_outcome': initialOutcome,
+          if (country != null && country.isNotEmpty) 'country': country,
+          if (publiclyVerifiable != null)
+            'publicly_verifiable': publiclyVerifiable,
+          if (verificationNote != null && verificationNote.isNotEmpty)
+            'verification_note': verificationNote,
+          if (psMode != null) 'ps_mode': psMode,
+          if (consoleType != null) 'console_type': consoleType,
+          if (gameTitle != null) 'game_title': gameTitle,
+          if (gameEdition != null) 'game_edition': gameEdition,
+          if (creatorTeam != null) 'creator_team': creatorTeam,
+          if (creatorEaId != null) 'creator_ea_id': creatorEaId,
+          if (matchDurationMinutes != null)
+            'match_duration_minutes': matchDurationMinutes,
         },
       ),
       (dynamic data) => BetModel.fromJson(data as Map<String, dynamic>),
@@ -300,6 +336,29 @@ class BetRepository implements IBetRepository {
       ),
       (dynamic data) => data as Map<String, dynamic>,
       'Resolve Bet',
+    );
+  }
+
+  @override
+  Future<BetChatThreadModel> getBetChat(String betId) {
+    return _client.handleRequest(
+      () => _client.dio.get(ApiEndpoint.betChat(betId)),
+      (dynamic data) =>
+          BetChatThreadModel.fromJson(data as Map<String, dynamic>),
+      'Get Bet Chat',
+    );
+  }
+
+  @override
+  Future<BetChatMessageModel> postBetChatMessage(String betId, String text) {
+    return _client.handleRequest(
+      () => _client.dio.post(
+        ApiEndpoint.betChatMessages(betId),
+        data: {'text': text},
+      ),
+      (dynamic data) =>
+          BetChatMessageModel.fromJson(data as Map<String, dynamic>),
+      'Post Bet Chat Message',
     );
   }
 

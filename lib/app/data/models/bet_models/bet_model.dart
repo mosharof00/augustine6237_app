@@ -181,6 +181,7 @@ class BetModel {
   final BetCreator? creator;
   final List<BetParticipantModel> participants;
   final List<BetOutcomeModel> outcomes;
+  final PlaystationBetMeta? playstation;
 
   BetModel({
     required this.id,
@@ -212,7 +213,11 @@ class BetModel {
     this.creator,
     this.participants = const [],
     this.outcomes = const [],
+    this.playstation,
   });
+
+  bool get isPlaystation =>
+      category == 'PLAYSTATION' || playstation?.psMode != null;
 
   factory BetModel.fromJson(Map<String, dynamic> json) {
     final data = json['data'] is Map<String, dynamic>
@@ -256,6 +261,11 @@ class BetModel {
           : null,
       participants: BetParticipantModel.fromJsonList(data['participants']),
       outcomes: BetOutcomeModel.fromJsonList(data['outcomes']),
+      playstation: data['playstation'] is Map<String, dynamic>
+          ? PlaystationBetMeta.fromJson(
+              data['playstation'] as Map<String, dynamic>,
+            )
+          : null,
     );
   }
 
@@ -269,6 +279,62 @@ class BetModel {
         .toList();
   }
 
+}
+
+class PlaystationBetMeta {
+  final String? psMode;
+  final String? consoleType;
+  final String? gameTitle;
+  final String? gameEdition;
+  final String? creatorTeam;
+  final String? creatorEaId;
+  final String? opponentTeam;
+  final String? opponentEaId;
+  final int matchDurationMinutes;
+  final DateTime? acceptedAt;
+  final DateTime? scoreDeadlineAt;
+
+  PlaystationBetMeta({
+    this.psMode,
+    this.consoleType,
+    this.gameTitle,
+    this.gameEdition,
+    this.creatorTeam,
+    this.creatorEaId,
+    this.opponentTeam,
+    this.opponentEaId,
+    this.matchDurationMinutes = 6,
+    this.acceptedAt,
+    this.scoreDeadlineAt,
+  });
+
+  factory PlaystationBetMeta.fromJson(Map<String, dynamic> json) {
+    DateTime? parseDate(dynamic v) {
+      if (v == null) return null;
+      return DateTime.tryParse(v.toString());
+    }
+
+    return PlaystationBetMeta(
+      psMode: json['ps_mode']?.toString(),
+      consoleType: json['console_type']?.toString(),
+      gameTitle: json['game_title']?.toString(),
+      gameEdition: json['game_edition']?.toString(),
+      creatorTeam: json['creator_team']?.toString(),
+      creatorEaId: json['creator_ea_id']?.toString(),
+      opponentTeam: json['opponent_team']?.toString(),
+      opponentEaId: json['opponent_ea_id']?.toString(),
+      matchDurationMinutes:
+          (json['match_duration_minutes'] as num?)?.toInt() ?? 6,
+      acceptedAt: parseDate(json['accepted_at']),
+      scoreDeadlineAt: parseDate(json['score_deadline_at']),
+    );
+  }
+
+  bool get isAccepted => acceptedAt != null;
+}
+
+// restore BetModel helpers
+extension BetModelPools on BetModel {
   double get totalPoolDouble => double.tryParse(totalPool) ?? 0.0;
   double get backPoolDouble => double.tryParse(backPool) ?? 0.0;
   double get opposePoolDouble => double.tryParse(opposePool) ?? 0.0;

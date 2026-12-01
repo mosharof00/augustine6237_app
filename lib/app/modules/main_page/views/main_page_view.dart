@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:augustine6237/app/core/theme/app_color.dart';
-import 'package:augustine6237/app/modules/home/views/home_hub_view.dart';
+import 'package:augustine6237/app/modules/bets/views/create_bet_sheet.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -76,7 +76,7 @@ class _MeggramBottomNav extends GetView<MainPageController> {
                   selected: selected == 1,
                   onTap: () => controller.changePage(1),
                 ),
-                _CreateFab(onTap: showCreateBetComingSoon),
+                _CreateFab(onTap: showMeggramCreateBetSheet),
                 _NavItem(
                   icon: Icons.account_balance_wallet_outlined,
                   activeIcon: Icons.account_balance_wallet,
